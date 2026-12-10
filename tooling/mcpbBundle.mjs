@@ -15,6 +15,7 @@ const manifest = {
   description: pkg.description,
   long_description: `Local wallet for agents using the [ChainHilt](${pkg.homepage}) API. It authorizes API requests, verifies that each returned action was issued by the API for this wallet's request, then signs and sends it.
 
+- It pays the API's x402 charges in USDC from the same wallet, up to a limit per call.
 - The private key is kept in the OS keychain (a plain \`~/.chainhilt/wallet.key\` file when none is available); it is never sent to the API or shown in chat.
 - Wallet setup and funding happen on a private local page, not in the conversation.
 - Actions from any other service, or relayed from another request, are refused.`,
@@ -41,6 +42,11 @@ const manifest = {
         "Native or ERC-20 balance for the wallet or another address.",
     },
     { name: "get_chain_info", description: "Supported chains and tokens." },
+    {
+      name: "call_api",
+      description:
+        "Send an API request under this wallet's authorization and pay its x402 charge.",
+    },
     {
       name: "authorize_request",
       description:

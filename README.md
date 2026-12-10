@@ -1,6 +1,6 @@
 # ChainHilt wallet
 
-MCP wallet for authorizing ChainHilt API requests, signing verified actions, and sending transactions. API payments use a separate x402 client such as AgentCash.
+MCP wallet for the ChainHilt API: it calls the API, pays for each call in USDC over x402, and signs and sends the actions that come back. You can also pay with your own x402 client, such as AgentCash.
 
 ## Install and set up
 
@@ -47,18 +47,23 @@ The keychain keeps the key out of files, backups and synced folders, but not awa
 
 ## Funding
 
-The receive page shows the selected network, asset, address and QR code for a manual transfer from another wallet, and checks the balance for a while after it opens; refresh manually after that. Deposit both the assets an operation needs and native gas for its network. The x402 client's payment balance is separate. Managed funding and on/off-ramps are not part of this package yet.
+The receive page shows the selected network, asset, address and QR code for a manual transfer from another wallet, and checks the balance for a while after it opens; refresh manually after that. Deposit both the assets an operation needs and native gas for its network. API charges are paid in USDC on Base (a cent or less per call) and need no gas. Managed funding and on/off-ramps are not part of this package yet.
 
 ## Tools and execution
 
-- `mcp_status`: configuration, wallet address and key storage; works without a wallet.
+- `mcp_status`: configuration, wallet address, key storage and payment limit; works without a wallet.
 - `wallet_setup`: opens the private setup/receive page; never takes or returns keys.
 - `wallet_balance`: native or ERC-20 balance for the wallet or another address.
 - `get_chain_info`: supported chains and tokens.
-- `authorize_request`: authorize the exact method, URL and JSON body of an API request.
+- `call_api`: send an API request under this wallet's authorization and pay its x402 charge.
+- `authorize_request`: authorize the exact method, URL and JSON body of a request another x402 client sends.
 - `process_action`: execute the verified actions an authorized request returned.
 
-Send the header returned by `authorize_request` with the API request through the payment client. Before signing, the wallet checks that each action was stamped by the API for this wallet's request and has not expired or already run, and it verifies the whole batch before executing any of it. A stamp proves where an action came from, not that it matches the user's intent, so agents should still check amounts, recipients and prices against the user's request.
+`call_api` sends the request with the wallet's authorization header. When the API answers 402, it signs a USDC payment (an EIP-3009 authorization, so no gas) from the same wallet and sends the request again. It only calls the configured API, and pays the first offer that uses the exact scheme in USDC on a supported chain and fits the limit. A paid call returns `payment.outcome`, which is what to go by rather than the HTTP status: `charged`, `not_charged` or `unknown`. The outcome is `unknown` when it can't be told whether the payment settled, with its transaction when there is one. That happens when settlement timed out or is still unconfirmed, as in a 402 with `settlement_pending`. It also happens when the reply is a redirect or a server error with neither a receipt nor the API's `X-ChainHilt-Payment-Status: not_settled` mark, such as a gateway's. An `unknown` payment may have been charged and the request processed, so check before repeating the request. A canceled call signs and sends nothing more.
+
+Each payment is limited to 0.05 USDC by default. Set `PAYMENT_LIMIT_PER_CALL_USDC` in the MCP server's environment to change it; 0 turns payments off.
+
+With another x402 client, such as AgentCash, send the header returned by `authorize_request` with the request through that client. Before signing, the wallet checks that each action was stamped by the API for this wallet's request and has not expired or already run, and it verifies the whole batch before executing any of it. A stamp proves where an action came from, not that it matches the user's intent, so agents should still check amounts, recipients and prices against the user's request.
 
 Authorization and execution state lives in the MCP process. After a restart or expiry, request a fresh authorization and new actions, and check transaction or order status before repeating an operation that may already have been submitted. A wallet created through setup is picked up by the running MCP without a restart.
 

@@ -151,6 +151,17 @@ test("authorize_request signs the shared golden request and records its nonce", 
   assert.equal(ledger.isIssued(nonce, now / 1000 + 300 + 600), false);
 });
 
+test("issuing a nonce forgets expired ones, so a client that only reads does not grow the ledger", (t) => {
+  freezeClock(t);
+  const ledger = issuedLedger();
+  t.mock.timers.tick((300 + 600) * 1000);
+
+  ledger.issue(`0x${"22".repeat(32)}`, now / 1000 + 300 + 600 + 300);
+
+  // Asked at the original time, so only the pruning on issue can explain the miss.
+  assert.equal(ledger.isIssued(nonce, now / 1000), false);
+});
+
 test("authorize_request only signs requests to the configured API", async () => {
   const ledger = createRequestLedger();
   for (const url of [

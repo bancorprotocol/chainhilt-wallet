@@ -37,6 +37,12 @@ const expectedAnnotations = {
     idempotentHint: true,
     openWorldHint: true,
   },
+  describe_api: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
+  },
   call_api: {
     readOnlyHint: false,
     destructiveHint: true,
@@ -63,6 +69,27 @@ const privateKey = `0x${"0".repeat(63)}2` as const;
 const home = mkdtempSync(join(tmpdir(), "chainhilt tools "));
 const rpcCalls: { method: string; params: unknown[] }[] = [];
 const apiRequests: { url?: string; authorized: boolean }[] = [];
+const docRequests: { url?: string; authorized: boolean }[] = [];
+const openApi = {
+  openapi: "3.1.0",
+  paths: {
+    "/api/v1/swap/quote": { post: { summary: "Get ranked swap quotes" } },
+    "/api/v1/swap/execute": {
+      // Path-level fields are not routes.
+      parameters: [],
+      post: {
+        summary: "Swap tokens",
+        "x-payment-info": {
+          price: { mode: "fixed", currency: "USD", amount: "0.01" },
+        },
+        requestBody: {
+          content: { "application/json": { schema: { type: "object" } } },
+        },
+      },
+    },
+  },
+};
+const guide = "# ChainHilt\n\nQuote, then execute.\n";
 // A request to /api/v1/held is never answered; these tell when it arrives and
 // when the wallet drops it.
 let heldArrived = () => {};
@@ -73,6 +100,11 @@ const rpc = createServer(async (request, response) => {
   if (request.url === "/api/v1/held") {
     response.on("close", () => heldDropped());
     heldArrived();
+    return;
+  }
+  if (request.url === "/api/v1/openapi.json" || request.url === "/skills.md") {
+    docRequests.push({ url: request.url, authorized: "x-chainhilt-authorization" in request.headers });
+    response.end(request.url === "/skills.md" ? guide : JSON.stringify(openApi));
     return;
   }
   if (request.url?.startsWith("/api/v1/")) {
@@ -161,6 +193,37 @@ test("every tool declares all four annotation hints", async () => {
     Object.fromEntries(tools.map((tool) => [tool.name, tool.annotations])),
     expectedAnnotations,
   );
+});
+
+// Runs before the wallet is configured.
+test("describe_api lists the routes, describes one, and reads the guide, unsigned", async () => {
+  const origin = new URL(String((await callJson("mcp_status")).apiBaseUrl)).origin;
+  assert.deepEqual(await callJson("describe_api"), {
+    origin,
+    routes: [
+      { method: "POST", path: "/api/v1/swap/quote", price: "free", summary: "Get ranked swap quotes" },
+      { method: "POST", path: "/api/v1/swap/execute", price: "0.01 USD", summary: "Swap tokens" },
+    ],
+  });
+  assert.deepEqual(await callJson("describe_api", { path: "/api/v1/swap/execute" }), {
+    path: "/api/v1/swap/execute",
+    ...openApi.paths["/api/v1/swap/execute"],
+  });
+  assert.deepEqual(await call("describe_api", { guide: true }), { isError: false, text: guide });
+
+  const unknown = await call("describe_api", { path: "/api/v1/swap" });
+  assert.equal(unknown.isError, true);
+  assert.match(unknown.text, /No route \/api\/v1\/swap;/);
+  const both = await call("describe_api", { path: "/api/v1/swap/execute", guide: true });
+  assert.equal(both.isError, true);
+  assert.match(both.text, /Pass either path or guide/);
+
+  assert.deepEqual(docRequests, [
+    { url: "/api/v1/openapi.json", authorized: false },
+    { url: "/api/v1/openapi.json", authorized: false },
+    { url: "/skills.md", authorized: false },
+    { url: "/api/v1/openapi.json", authorized: false },
+  ]);
 });
 
 test("get_chain_info looks a chain up by id, then by name in any case", async () => {

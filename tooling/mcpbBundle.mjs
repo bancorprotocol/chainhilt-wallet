@@ -43,6 +43,11 @@ const manifest = {
     },
     { name: "get_chain_info", description: "Supported chains and tokens." },
     {
+      name: "describe_api",
+      description:
+        "List the API's routes and prices, or read one route's schemas or the usage guide.",
+    },
+    {
       name: "call_api",
       description:
         "Send an API request under this wallet's authorization and pay its x402 charge.",

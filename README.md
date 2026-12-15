@@ -55,6 +55,7 @@ The receive page shows the selected network, asset, address and QR code for a ma
 - `wallet_setup`: opens the private setup/receive page; never takes or returns keys.
 - `wallet_balance`: native or ERC-20 balance for the wallet or another address.
 - `get_chain_info`: supported chains and tokens.
+- `describe_api`: the API's routes and prices, one route's schemas, or its usage guide; free and needs no wallet.
 - `call_api`: send an API request under this wallet's authorization and pay its x402 charge.
 - `authorize_request`: authorize the exact method, URL and JSON body of a request another x402 client sends.
 - `process_action`: execute the verified actions an authorized request returned.

@@ -228,7 +228,7 @@ export function createServer(migration?: Promise<string | undefined>) {
     {
       title: "Describe ChainHilt API",
       description:
-        "Read the ChainHilt API's documentation; free, needs no wallet and signs nothing. Without arguments, lists every route with its method, path, price per call and summary; call_api takes the returned origin plus a path. With path, returns that route's parameters, request body and responses. With guide: true, returns the API's usage guide: its workflows and the checks to make before signing. Read the guide before the first request.",
+        "Read the ChainHilt API's documentation; free, needs no wallet and signs nothing. Without arguments, lists the routes in the API's OpenAPI document with their method, path, price per call and summary; call_api takes the returned origin plus a path. With path, returns that route's parameters, request body and responses. With guide: true, returns the API's usage guide: its workflows and the checks to make before signing. Read the guide before the first request.",
       inputSchema: z
         .object({
           path: z

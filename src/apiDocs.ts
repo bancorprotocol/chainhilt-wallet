@@ -27,7 +27,7 @@ export async function describeApi(
   if (path !== undefined) {
     if (!Object.hasOwn(paths, path)) {
       throw new Error(
-        `No route ${path}; describe_api without arguments lists them`,
+        `${path} is not in the API's OpenAPI document; describe_api without arguments lists the routes that are`,
       );
     }
     return JSON.stringify({ path, ...paths[path] });

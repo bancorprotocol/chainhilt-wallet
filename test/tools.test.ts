@@ -213,7 +213,7 @@ test("describe_api lists the routes, describes one, and reads the guide, unsigne
 
   const unknown = await call("describe_api", { path: "/api/v1/swap" });
   assert.equal(unknown.isError, true);
-  assert.match(unknown.text, /No route \/api\/v1\/swap;/);
+  assert.match(unknown.text, /\/api\/v1\/swap is not in the API's OpenAPI document/);
   const both = await call("describe_api", { path: "/api/v1/swap/execute", guide: true });
   assert.equal(both.isError, true);
   assert.match(both.text, /Pass either path or guide/);

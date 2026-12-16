@@ -1,7 +1,7 @@
 import type { ApiClient, WalletConfig } from "./types.js";
 
 // Above the API's longest in-request wait, about 20 s of relayer polling.
-const API_TIMEOUT_MS = 60_000;
+export const API_TIMEOUT_MS = 60_000;
 
 export class ApiError extends Error {
   constructor(

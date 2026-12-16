@@ -1,6 +1,11 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import webpack from "webpack";
 import { LicenseWebpackPlugin } from "license-webpack-plugin";
+
+// The x402 packages declare Apache-2.0 but ship no license file; ours is the
+// same unmodified text.
+const apacheLicense = readFileSync(path.resolve(import.meta.dirname, "LICENSE"), "utf8");
 
 const config = {
   mode: "production",
@@ -43,6 +48,10 @@ const config = {
     new LicenseWebpackPlugin({
       perChunkOutput: false,
       outputFilename: "THIRD-PARTY-LICENSES.txt",
+      licenseTextOverrides: {
+        "@x402/core": apacheLicense,
+        "@x402/evm": apacheLicense,
+      },
     }),
   ],
 };

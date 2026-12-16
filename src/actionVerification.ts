@@ -70,8 +70,15 @@ export function createRequestLedger(): RequestLedger {
     string,
     { keepUntil: number; executed: Set<string>; pending: Set<string> }
   >();
+  const prune = (nowSeconds: number) => {
+    for (const [issued, { keepUntil }] of requests) {
+      if (keepUntil <= nowSeconds) requests.delete(issued);
+    }
+  };
   return {
+    // Pruned here too, since a client that only reads never verifies an action.
     issue(nonce, expiresAt) {
+      prune(Math.floor(Date.now() / 1000));
       requests.set(nonce, {
         keepUntil: expiresAt + STAMP_TTL_SECONDS,
         executed: new Set(),
@@ -79,9 +86,7 @@ export function createRequestLedger(): RequestLedger {
       });
     },
     isIssued(nonce, nowSeconds) {
-      for (const [issued, { keepUntil }] of requests) {
-        if (keepUntil <= nowSeconds) requests.delete(issued);
-      }
+      prune(nowSeconds);
       return requests.has(nonce);
     },
     reserve(nonce, hash) {

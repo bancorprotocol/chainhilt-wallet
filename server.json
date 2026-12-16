@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.chainhilt/wallet",
   "title": "ChainHilt Wallet",
-  "description": "Local wallet that signs and sends ChainHilt-verified actions",
+  "description": "MCP wallet for AI agents to swap, bridge and trade Hyperliquid and Polymarket via the ChainHilt API",
   "websiteUrl": "https://chainhilt.ai",
   "repository": {
     "url": "https://github.com/bancorprotocol/chainhilt-wallet",

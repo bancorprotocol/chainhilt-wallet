@@ -14,13 +14,13 @@
       "mimeType": "image/png"
     }
   ],
-  "version": "0.0.4",
+  "version": "0.0.5",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "chainhilt",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

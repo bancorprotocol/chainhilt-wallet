@@ -1,7 +1,7 @@
 {
   "name": "chainhilt",
   "author": "chainhilt",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "mcpName": "ai.chainhilt/wallet",
   "type": "module",
   "description": "MCP wallet for AI agents to swap, bridge, and trade Hyperliquid perps and Polymarket through the ChainHilt API. Pays per call over x402; keys stay in your OS keychain.",

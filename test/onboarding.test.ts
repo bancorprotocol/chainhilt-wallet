@@ -314,7 +314,7 @@ test("reinstalling replaces only owned fields and keeps user settings", (t) => {
   };
   const upgrade = {
     command: "npx",
-    args: ["-y", "chainhilt@0.0.4", "mcp"],
+    args: ["-y", "chainhilt@0.0.5", "mcp"],
     env: { CHAINHILT_HOME: home },
   };
   const codex = byId("codex");
@@ -345,7 +345,7 @@ test("reinstalling replaces only owned fields and keeps user settings", (t) => {
   ];
   assert.deepEqual(table, {
     command: "npx",
-    args: ["-y", "chainhilt@0.0.4", "mcp"],
+    args: ["-y", "chainhilt@0.0.5", "mcp"],
     disabled_tools: ["process_action"],
     startup_timeout_sec: 30,
     // A stale local API_BASE_URL, chain and plain-file preference must not outlive a later init.

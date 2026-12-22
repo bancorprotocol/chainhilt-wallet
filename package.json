@@ -44,7 +44,7 @@
     "test:artifacts": "pnpm build && pnpm build:mcpb && node --import tsx tooling/smoke.mjs"
   },
   "devDependencies": {
-    "@hono/node-server": "2.1.5",
+    "@hono/node-server": "2.1.13",
     "@inquirer/select": "5.2.7",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/server": "2.3.0",
@@ -55,7 +55,7 @@
     "commander": "15.0.0",
     "esbuild-loader": "4.5.0",
     "fflate": "0.8.3",
-    "hono": "4.13.13",
+    "hono": "4.13.27",
     "json5": "2.2.3",
     "jsonc-parser": "3.3.1",
     "license-webpack-plugin": "4.0.2",
